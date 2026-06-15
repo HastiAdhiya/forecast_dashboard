@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Call Volume Forecast</title>
+</head>
+<body>
+    <h2>Call Data Forecast Dashboard</h2>
+
+    <input
+        type="number"
+        id="days"
+        value="30">
+
+    <button onclick="generateForecast()">
+        Generate Forecast
+    </button>
+
+    <div id="result"></div>
+
+    <script>
+        async function generateForecast() {
+            const days = document.getElementById("days").value;
+
+            const response = await fetch("/forecast", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    days: parseInt(days)
+                })
+            });
+
+            const data = await response.json();
+
+            let html = "";
+
+            data.forEach(item => {
+                html += `
+                    <p>
+                        Date: ${item.ds}
+                        |
+                        Forecast: ${Math.round(item.yhat)}
+                    </p>
+                `;
+            });
+
+            document.getElementById("result").innerHTML = html;
+        }
+    </script>
+</body>
+</html>
